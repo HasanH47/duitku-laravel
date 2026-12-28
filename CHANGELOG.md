@@ -1,14 +1,26 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 — 2026-12-28
 
-- Add Direct Credit Card API module (`Duitku::creditCard()`) supporting `createTransaction()`, `chargeToken()`, `void()`, `refund()` (full and partial), `capture()`, `getToken()`, `updateToken()`, and `deleteToken()`, along with `CreditCardActionResponse` and `CardTokenDetail` DTOs and documentation.
-- Add minimal Laravel checkout and verified callback reference example under `usage-examples/laravel-checkout/` with an end-to-end Pest feature test.
-- Add opt-in HMAC-SHA256 Signature Formula V2 support (`duitku.signature_version` / `DUITKU_SIGNATURE_VERSION`, defaulting to `'1'`) for Payment API V2 `checkout()`, POP `createTransaction()`, callback validation, `duitku:doctor`, and `Duitku::fake()`.
-- Clarify the unofficial community status in the README, docs, and Packagist metadata; add a compatibility matrix with explicit sandbox verification limits.
-- Add weekly monitoring for seven official Duitku documentation/SDK sources, with a reviewed baseline, comparison artifacts, and one reusable GitHub tracking issue.
-- Add versioned documentation navigation with the v2.0.0 documentation preserved as an archive, its install command pinned to v2, and v3.x marked as current.
-- Add CODEOWNERS, contribution/security/support/release policies, a Code of Conduct, and GitHub issue/PR templates.
+Opt-in HMAC-SHA256 Formula V2 signatures, Direct Credit Card API support, minimal Laravel checkout example, versioned docs, and upstream monitoring. Fully backwards-compatible with `v3.0.0`.
+
+### Added
+
+- Opt-in HMAC-SHA256 Signature Formula V2 support (`duitku.signature_version` / `DUITKU_SIGNATURE_VERSION`, defaulting to `'1'`) for Payment API V2 `checkout()`, POP `createTransaction()`, callback validation, `duitku:doctor`, and `Duitku::fake()`.
+- Direct Credit Card API module (`Duitku::creditCard()`) supporting `createTransaction()`, `chargeToken()`, `void()`, `refund()` (full and partial), `capture()`, `getToken()`, `updateToken()`, and `deleteToken()`, along with `CreditCardActionResponse` and `CardTokenDetail` DTOs and documentation.
+- Minimal Laravel checkout and verified callback reference example under `usage-examples/laravel-checkout/` with an end-to-end Pest feature test.
+- Weekly monitoring for seven official Duitku documentation/SDK sources, with a reviewed baseline, comparison artifacts, and one reusable GitHub tracking issue.
+- Versioned documentation navigation with the v2.0.0 documentation preserved as an archive, its install command pinned to v2, and v3.x marked as current.
+- CODEOWNERS, contribution/security/support/release policies, a Code of Conduct, and GitHub issue/PR templates.
+
+### Changed
+
+- Clarify the unofficial community status in the README, docs, and Packagist metadata; expand the compatibility matrix with explicit sandbox verification records ([2026-10-22](docs/reviews/2026-10-22-sandbox.md), [2026-12-28](docs/reviews/2026-12-28-sandbox.md)).
+- Allow `guzzlehttp/guzzle` `^7.8 || ^8.0`.
+
+### Validation
+
+199 PHP tests with 600 assertions, 3 JavaScript tests, PHPStan (54 files), Pint, and VitePress documentation build pass. Sandbox verification on 28 December 2026 confirmed Formula V2 invoice creation and status lookup for BCA VA (`BC`), ShopeePay QRIS (`SP`), and DANA (`DA`), plus POP Formula V2 invoice creation. Formula V2 paid callbacks, full Direct Credit Card lifecycle, and Disbursement remain unverified live on provider.
 
 ## 3.0.0 — 2026-10-22
 

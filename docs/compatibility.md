@@ -1,6 +1,6 @@
 # Kompatibilitas dan hasil verifikasi
 
-Halaman ini menjelaskan cakupan package `duitku/laravel` v3.0.0 per 22 Oktober 2026. “Tersedia” berarti implementasinya ada di package; “terverifikasi sandbox” hanya berarti alur tersebut benar-benar dijalankan pada environment sandbox yang tercatat di bawah. Status sandbox tidak menjamin hasil yang sama untuk semua akun, channel, atau production.
+Halaman ini menjelaskan cakupan package `duitku/laravel` v3.1.0 per 28 Desember 2026. “Tersedia” berarti implementasinya ada di package; “terverifikasi sandbox” hanya berarti alur tersebut benar-benar dijalankan pada environment sandbox yang tercatat di bawah. Status sandbox tidak menjamin hasil yang sama untuk semua akun, channel, atau production.
 
 ## Framework dan runtime
 
@@ -16,8 +16,8 @@ Laravel 13 pada PHP 8.2 tidak didukung. Package v3 adalah major upgrade dari v2;
 
 | Area | Tersedia di package | Verifikasi langsung provider |
 | --- | --- | --- |
-| Payment API V2 | Membuat invoice, melihat status dan metode pembayaran, batch status, callback terverifikasi | BCA VA sandbox: invoice Rp10.000, status pending hingga paid, callback HMAC diterima, reference cocok, dan listener contoh memperbarui order |
-| POP | Membuat invoice popup, asset browser/Blade, status dan daftar metode lewat API V2, callback terverifikasi | BCA VA sandbox: invoice Rp10.000, nomor VA diterbitkan setelah pemilihan channel, status pending lalu paid, callback HMAC diterima |
+| Payment API V2 | Membuat invoice, melihat status dan metode pembayaran, batch status, callback terverifikasi (Formula V1 & V2) | Formula V1: BCA VA sandbox Rp10.000 sampai paid dan callback HMAC diterima. Formula V2: pembuatan invoice dan lookup status pending terverifikasi di sandbox untuk BCA VA (`BC`), ShopeePay QRIS (`SP`), dan DANA (`DA`); callback paid Formula V2 belum diuji langsung |
+| POP | Membuat invoice popup, asset browser/Blade, status dan daftar metode lewat API V2, callback terverifikasi (Formula V1 & V2) | Formula V1: BCA VA sandbox Rp10.000 sampai paid dan callback HMAC diterima. Formula V2: `createTransaction()` dengan header `x-duitku-signature-version: 2` dan body hash SHA-256 terverifikasi di sandbox; pelunasan dan callback Formula V2 belum diuji langsung |
 | Disbursement | Balance, bank list, inquiry dan eksekusi transfer, clearing, cash out, serta bulk inquiry | Belum diuji langsung ke provider |
 | Direct Credit Card API | `Duitku::creditCard()` untuk transaksi kartu langsung, charge token, void, refund (penuh dan parsial), delay capture, serta manajemen token (`getToken`, `updateToken`, `deleteToken`) | Belum diuji langsung ke provider |
 | SNAP | Modul API SNAP belum tersedia | Belum diuji langsung ke provider |
@@ -32,7 +32,7 @@ Daftar channel berasal dari akun merchant dan hasil `paymentMethods()` tidak ber
 - Pembayaran gagal/canceled, channel selain BCA VA, tokenisasi/charge kartu, dan operasi disbursement belum diuji langsung ke provider. Kegagalan dan status tersebut tetap memiliki pengujian lokal dengan fixture.
 - Callback API yang sama diuji ulang: respons tetap 200 dan timestamp pembayaran pada listener contoh tidak berubah. Ini menguji contoh integrasi, bukan menjamin exactly-once delivery atau idempotensi efek bisnis di semua aplikasi.
 
-CI menguji matriks PHP/Laravel di atas serta kontrak lokal package. CI tidak menghubungi Duitku. Detail skenario provider ada di [catatan verifikasi sandbox](./reviews/2026-10-22-sandbox).
+CI menguji matriks PHP/Laravel di atas serta kontrak lokal package. CI tidak menghubungi Duitku. Detail skenario provider ada di [catatan verifikasi sandbox 22 Oktober 2026](./reviews/2026-10-22-sandbox) dan [28 Desember 2026](./reviews/2026-12-28-sandbox).
 
 ## Hubungan dengan Duitku
 
