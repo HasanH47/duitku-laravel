@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add opt-in HMAC-SHA256 Signature Formula V2 support (`duitku.signature_version` / `DUITKU_SIGNATURE_VERSION`, defaulting to `'1'`) for Payment API V2 `checkout()`, POP `createTransaction()`, callback validation, `duitku:doctor`, and `Duitku::fake()`.
 - Clarify the unofficial community status in the README, docs, and Packagist metadata; add a compatibility matrix with explicit sandbox verification limits.
 - Add weekly monitoring for seven official Duitku documentation/SDK sources, with a reviewed baseline, comparison artifacts, and one reusable GitHub tracking issue.
 - Add versioned documentation navigation with the v2.0.0 documentation preserved as an archive, its install command pinned to v2, and v3.x marked as current.

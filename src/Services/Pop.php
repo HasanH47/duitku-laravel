@@ -22,18 +22,36 @@ class Pop
     {
         $payload = $request->validatedPayload($this->config->getDefaultExpiry(), pop: true);
         $timestamp = $this->getTimestamp();
-        $signature = (new PaymentSigner($this->config))->sign(
-            $this->config->getMerchantCode().$timestamp,
-            'sha256',
-        );
+        $signatureVersion = $this->config->getSignatureVersion();
         $client = new Client($this->config);
-        $response = $client->request($this->config->getApiHost())
-            ->withHeaders([
-                'x-duitku-signature' => $signature,
-                'x-duitku-timestamp' => (string) $timestamp,
-                'x-duitku-merchantcode' => $this->config->getMerchantCode(),
-            ])
-            ->post('/api/merchant/createInvoice', $payload);
+        $headers = [
+            'x-duitku-timestamp' => (string) $timestamp,
+            'x-duitku-merchantcode' => $this->config->getMerchantCode(),
+        ];
+
+        if ($signatureVersion === '2') {
+            $encodedBody = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $bodyHash = hash('sha256', $encodedBody);
+            $headers['x-duitku-signature'] = (new PaymentSigner($this->config))->sign(
+                $this->config->getMerchantCode().$timestamp.$bodyHash,
+                'sha256',
+            );
+            $headers['x-duitku-signature-version'] = '2';
+
+            $response = $client->request($this->config->getApiHost())
+                ->withHeaders($headers)
+                ->withBody($encodedBody, 'application/json')
+                ->post('/api/merchant/createInvoice');
+        } else {
+            $headers['x-duitku-signature'] = (new PaymentSigner($this->config))->sign(
+                $this->config->getMerchantCode().$timestamp,
+                'sha256',
+            );
+
+            $response = $client->request($this->config->getApiHost())
+                ->withHeaders($headers)
+                ->post('/api/merchant/createInvoice', $payload);
+        }
 
         return PopResponse::fromArray($client->json($response))->throwIfFailed();
     }

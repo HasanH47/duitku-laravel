@@ -114,6 +114,23 @@ class DuitkuConfig
         return $mode;
     }
 
+    public function getSignatureVersion(): string
+    {
+        $version = $this->config['signature_version'] ?? '1';
+
+        if (! in_array($version, [1, '1', 2, '2'], true)) {
+            throw new ConfigurationException('Set duitku.signature_version to 1 or 2.');
+        }
+
+        $normalized = (string) $version;
+
+        if ($normalized === '2' && $this->getSignatureMode() === 'legacy') {
+            throw new ConfigurationException('Formula V2 signatures require duitku.signature_mode to be hmac-sha256.');
+        }
+
+        return $normalized;
+    }
+
     public function shouldVerifyCallbackStatus(): bool
     {
         return (bool) ($this->config['verify_callback_status'] ?? true);

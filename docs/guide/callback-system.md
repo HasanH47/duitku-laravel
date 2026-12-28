@@ -24,7 +24,7 @@ Daftarkan route bernama `duitku.callback`, lalu kirim URL-nya pada `PaymentReque
 
 ## Pemeriksaan yang dilakukan SDK
 
-SDK menolak kredensial kosong, merchant code berbeda, nominal malformed, signature salah, dan callback tanpa reference/result code. HMAC dihitung dari merchant code, amount asli, dan merchant order ID menggunakan API key sebagai key. Metadata seperti `resultCode` tidak termasuk pesan yang ditandatangani provider.
+SDK menolak kredensial kosong, merchant code berbeda, nominal malformed, signature salah, dan callback tanpa reference/result code. Pada Formula V1 (default), HMAC dihitung dari merchant code, amount asli, dan merchant order ID menggunakan API key sebagai key, sehingga metadata seperti `resultCode` tidak termasuk pesan yang ditandatangani provider. Jika `DUITKU_SIGNATURE_VERSION=2` diaktifkan (opt-in, sambil menunggu verifikasi sandbox), HMAC juga mencakup `reference`, `paymentCode`, `resultCode`, dan `publisherOrderId`, dan keempat field tersebut wajib berupa string non-kosong.
 
 Secara default, SDK memanggil status API sebelum mengirim event. Order ID, nominal, serta reference harus sesuai dengan callback. Status dari API menentukan event; callback yang mengaku sukses tidak mengalahkan status provider yang masih pending atau gagal.
 
@@ -66,4 +66,4 @@ Jika pengecekan provider gagal sementara, jangan menganggap order gagal atau pai
 
 `DUITKU_VERIFY_CALLBACK_STATUS=true` adalah default. Menonaktifkannya membuat `verifiedStatus` bernilai null dan event hanya mengikuti result code callback. Gunakan pilihan itu hanya bila aplikasi menjalankan verifikasi independen sendiri; listener contoh sengaja menolak event yang belum terverifikasi.
 
-Mode `DUITKU_SIGNATURE_MODE=legacy` tersedia untuk akun yang masih memerlukan protokol lama. Tidak ada fallback otomatis ketika HMAC gagal. Baca [panduan migrasi](./upgrading).
+Mode `DUITKU_SIGNATURE_MODE=legacy` tersedia untuk akun yang masih memerlukan protokol lama. Tidak ada fallback otomatis ketika HMAC gagal. Opsi `DUITKU_SIGNATURE_VERSION=1` tetap menjadi default demi kompatibilitas; set `DUITKU_SIGNATURE_VERSION=2` hanya untuk akun yang mengaktifkan HMAC-SHA256 Formula V2 (tidak dapat digabung dengan `legacy`). Baca [panduan migrasi](./upgrading).

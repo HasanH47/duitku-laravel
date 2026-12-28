@@ -50,6 +50,7 @@ class DoctorCommand extends Command
             $checks['Payment settings'] = function () use ($config) {
                 $config->getDefaultExpiry();
                 $config->getSignatureMode();
+                $config->getSignatureVersion();
             };
         }
 

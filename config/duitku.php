@@ -33,6 +33,7 @@ return [
 
     // Payment API and POP only. Disbursement keeps its own signature protocol.
     'signature_mode' => env('DUITKU_SIGNATURE_MODE', 'hmac-sha256'),
+    'signature_version' => env('DUITKU_SIGNATURE_VERSION', '1'),
     'verify_callback_status' => env('DUITKU_VERIFY_CALLBACK_STATUS', true),
 
     /*

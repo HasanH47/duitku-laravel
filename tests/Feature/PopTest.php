@@ -46,7 +46,51 @@ test('pop create transaction generates correct signature and headers', function 
         return $request->url() === 'https://api-sandbox.duitku.com/api/merchant/createInvoice' &&
                $hasHeaderCode &&
                $hasHeaderTimestamp &&
-               $hasHeaderSignature;
+               $hasHeaderSignature &&
+               ! $request->hasHeader('x-duitku-signature-version');
+    });
+});
+
+test('pop create transaction uses Formula V2 header and exact body hash when signature_version is 2', function () {
+    Config::set('duitku.signature_version', '2');
+
+    Http::fake([
+        '*/api/merchant/createInvoice' => Http::response([
+            'merchantCode' => 'D1234',
+            'reference' => 'REF-POP-V2',
+            'paymentUrl' => 'https://app-sandbox.duitku.com/redirect_checkout?reference=REF-POP-V2',
+            'statusCode' => '00',
+            'statusMessage' => 'Success',
+        ], 200),
+    ]);
+
+    $request = new PaymentRequest(
+        amount: 10000,
+        merchantOrderId: 'INV-V2-001',
+        productDetails: 'Test Item',
+        email: 'test@example.com',
+        callbackUrl: 'https://example.test/callback',
+        returnUrl: 'https://example.test/return'
+    );
+
+    $response = Duitku::pop()->createTransaction($request);
+
+    expect($response->reference)->toBe('REF-POP-V2');
+
+    Http::assertSent(function ($httpRequest) {
+        $body = $httpRequest->body();
+        $timestamp = $httpRequest->header('x-duitku-timestamp')[0] ?? '';
+        $expectedSignature = hash_hmac(
+            'sha256',
+            'D1234'.$timestamp.hash('sha256', $body),
+            'test-api-key',
+        );
+
+        return $httpRequest->url() === 'https://api-sandbox.duitku.com/api/merchant/createInvoice' &&
+            $httpRequest->hasHeader('x-duitku-signature-version', '2') &&
+            str_contains($body, 'https://example.test/callback') &&
+            ! str_contains($body, '\/') &&
+            $httpRequest->header('x-duitku-signature')[0] === $expectedSignature;
     });
 });
 

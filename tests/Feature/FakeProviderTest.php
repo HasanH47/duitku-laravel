@@ -81,6 +81,28 @@ it('creates valid callbacks for explicitly selected legacy mode', function () {
     expect(Duitku::validateCallback($fake->callback('ORDER-001')))->toBeTrue();
 });
 
+it('supports Formula V2 across checkout, POP, and verified callbacks', function () {
+    Event::fake();
+    Config::set('duitku.signature_version', '2');
+    $fake = Duitku::fake()
+        ->payment('ORDER-001', 10000, statusCode: '00', reference: 'REF-V2')
+        ->payment('POP-001', 10000, statusCode: '00', reference: 'REF-POP-V2');
+
+    $invoice = Duitku::checkout(duitkuTestPayment());
+    $popInvoice = Duitku::pop()->createTransaction(duitkuTestPayment(['merchantOrderId' => 'POP-001']));
+    $callbackPayload = $fake->callback('ORDER-001');
+    $callback = Duitku::handleCallback($callbackPayload);
+
+    expect($invoice->reference)->toBe('REF-V2')
+        ->and($popInvoice->reference)->toBe('REF-POP-V2')
+        ->and($callbackPayload['paymentCode'])->toBe('BC')
+        ->and($callbackPayload['publisherOrderId'])->toBe('PUB-ORDER-001')
+        ->and($callback->verifiedStatus->statusCode)->toBe('00');
+    Event::assertDispatched(DuitkuPaymentReceived::class);
+    $fake->assertPaymentRequested('ORDER-001', fn (Request $request) => $request['signatureVersion'] === '2');
+    $fake->assertPaymentRequested('POP-001', fn (Request $request) => $request->hasHeader('x-duitku-signature-version', '2'));
+});
+
 it('reuses the active fake and lets tests advance provider status', function () {
     $fake = Duitku::fake()->payment('ORDER-001', 10000);
     expect(Duitku::checkStatus('ORDER-001')->statusCode)->toBe('01');

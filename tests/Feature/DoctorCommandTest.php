@@ -26,8 +26,18 @@ it('reports configuration failures with a nonzero exit code', function (string $
 })->with([
     ['api_key', ''], ['merchant_code', ''], ['timeout', 0], ['retry_times', -1],
     ['retry_sleep', 60001], ['batch_concurrency', 21], ['default_expiry', 0],
-    ['signature_mode', 'unknown'], ['log_channel', 'missing-channel'],
+    ['signature_mode', 'unknown'], ['signature_version', '3'], ['signature_version', true],
+    ['log_channel', 'missing-channel'],
 ]);
+
+it('fails when Formula V2 signature version is combined with legacy signature mode', function () {
+    Config::set('duitku.signature_mode', 'legacy');
+    Config::set('duitku.signature_version', '2');
+
+    $this->artisan('duitku:doctor')
+        ->expectsOutputToContain('FAIL Payment settings: Formula V2 signatures require duitku.signature_mode to be hmac-sha256.')
+        ->assertFailed();
+});
 
 it('reports every failure in one invocation', function () {
     Config::set('duitku.api_key', '');

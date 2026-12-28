@@ -81,9 +81,15 @@ class Duitku
     {
         $payload = $request->validatedPayload($this->config->getDefaultExpiry());
         $payload['merchantCode'] = $this->config->getMerchantCode();
-        $payload['signature'] = $this->signer->sign(
-            $payload['merchantCode'].$request->merchantOrderId.$request->amount
-        );
+
+        if ($this->config->getSignatureVersion() === '2') {
+            $stringToSign = $payload['merchantCode'].$request->merchantOrderId.$request->amount.$request->email.$request->paymentMethod;
+            $payload['signatureVersion'] = '2';
+        } else {
+            $stringToSign = $payload['merchantCode'].$request->merchantOrderId.$request->amount;
+        }
+
+        $payload['signature'] = $this->signer->sign($stringToSign);
 
         $response = $this->client->request()->post('/webapi/api/merchant/v2/inquiry', $payload);
 
@@ -120,13 +126,23 @@ class Duitku
     public function validateCallback(array $data): bool
     {
         $this->config->assertPaymentCredentials();
+        $signatureVersion = $this->config->getSignatureVersion();
 
-        $validator = Validator::make($data, [
+        $rules = [
             'merchantCode' => ['required', 'string', 'max:50'],
             'amount' => ['required', 'integer', 'min:1'],
             'merchantOrderId' => ['required', 'string', 'max:50'],
             'signature' => ['required', 'string'],
-        ]);
+        ];
+
+        if ($signatureVersion === '2') {
+            $rules['reference'] = ['required', 'string', 'min:1'];
+            $rules['paymentCode'] = ['required', 'string', 'min:1'];
+            $rules['resultCode'] = ['required', 'string', 'min:1'];
+            $rules['publisherOrderId'] = ['required', 'string', 'min:1'];
+        }
+
+        $validator = Validator::make($data, $rules);
 
         if ($validator->fails() || (! is_string($data['amount']) && ! is_int($data['amount']))) {
             return false;
@@ -136,7 +152,11 @@ class Duitku
             return false;
         }
 
-        $expected = $this->signer->sign($data['merchantCode'].$data['amount'].$data['merchantOrderId']);
+        $stringToSign = $signatureVersion === '2'
+            ? $data['merchantCode'].$data['amount'].$data['merchantOrderId'].$data['reference'].$data['paymentCode'].$data['resultCode'].$data['publisherOrderId']
+            : $data['merchantCode'].$data['amount'].$data['merchantOrderId'];
+
+        $expected = $this->signer->sign($stringToSign);
 
         return hash_equals($expected, $data['signature']);
     }

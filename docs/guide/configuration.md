@@ -20,6 +20,7 @@ return [
     'sandbox_mode' => env('DUITKU_SANDBOX_MODE', true),
 
     'signature_mode' => env('DUITKU_SIGNATURE_MODE', 'hmac-sha256'),
+    'signature_version' => env('DUITKU_SIGNATURE_VERSION', '1'),
     'verify_callback_status' => env('DUITKU_VERIFY_CALLBACK_STATUS', true),
 
     // Waktu expired pembayaran dalam menit
@@ -213,7 +214,7 @@ Setelah konfigurasi siap, saatnya mulai membuat pembayaran! Lanjut ke [Usage - P
 
 ## Pengaturan rilis major
 
-`signature_mode` memilih `hmac-sha256` (default) atau `legacy` secara eksplisit. `verify_callback_status` default true dan menambahkan verifikasi server sebelum event pembayaran.
+`signature_mode` memilih `hmac-sha256` (default) atau `legacy` secara eksplisit. `signature_version` (`DUITKU_SIGNATURE_VERSION`) memilih formula signature `'1'` (default untuk kompatibilitas) atau `'2'` (opt-in untuk HMAC-SHA256 Formula V2 pada Payment API V2, POP, dan callback; memerlukan `signature_mode=hmac-sha256`, sambil menunggu verifikasi sandbox). `verify_callback_status` default true dan menambahkan verifikasi server sebelum event pembayaran.
 
 `batch_concurrency` default 5, dengan batas 1–20. Timeout harus 1–300 detik; retry times adalah 0–5 percobaan tambahan untuk operasi baca/status, dengan jeda 0–60.000 milidetik. Operasi invoice dan eksekusi payout tidak diulang otomatis.
 

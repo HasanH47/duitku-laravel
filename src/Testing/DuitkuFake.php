@@ -76,15 +76,26 @@ class DuitkuFake
     {
         $payment = $this->findPayment($orderId);
         $merchantCode = $this->config->getMerchantCode();
-
-        return [
+        $resultCode = $payment['statusCode'] === '00' ? '00' : '01';
+        $payload = [
             'merchantCode' => $merchantCode,
             'merchantOrderId' => $orderId,
             'amount' => $payment['amount'],
             'reference' => $payment['reference'],
-            'resultCode' => $payment['statusCode'] === '00' ? '00' : '01',
-            'signature' => (new PaymentSigner($this->config))->sign($merchantCode.$payment['amount'].$orderId),
+            'resultCode' => $resultCode,
         ];
+
+        if ($this->config->getSignatureVersion() === '2') {
+            $payload['paymentCode'] = 'BC';
+            $payload['publisherOrderId'] = 'PUB-'.$orderId;
+            $stringToSign = $merchantCode.$payment['amount'].$orderId.$payment['reference'].$payload['paymentCode'].$resultCode.$payload['publisherOrderId'];
+        } else {
+            $stringToSign = $merchantCode.$payment['amount'].$orderId;
+        }
+
+        $payload['signature'] = (new PaymentSigner($this->config))->sign($stringToSign);
+
+        return $payload;
     }
 
     public function assertPaymentRequested(string $orderId, ?Closure $callback = null): void

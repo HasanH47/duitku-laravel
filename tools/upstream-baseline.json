@@ -11,13 +11,13 @@
             "label": "Payment API V2",
             "url": "https://docs.duitku.com/api/id/",
             "kind": "html",
-            "fingerprint": "91c0af25f7c92ad9f2b66529af76a6cc43e49d361d00deba4e96ee1f55c6be8b"
+            "fingerprint": "0825a9750ce3c606d5dae5fc6e3a26131d2572191b984209b27e2d78ae52ad4c"
         },
         "pop": {
             "label": "Duitku POP",
             "url": "https://docs.duitku.com/pop/id/",
             "kind": "html",
-            "fingerprint": "b7c04906cb7325f29186831d6becbabe97ba482b9485e95a10d31012b3ff655d"
+            "fingerprint": "fd29592cbab02985c3d9d62acba8cfebe69a456184b2ecc8824205920316a38b"
         },
         "disbursement": {
             "label": "Disbursement",
@@ -35,7 +35,7 @@
             "label": "SNAP",
             "url": "https://docs.duitku.com/snap-api/id/",
             "kind": "html",
-            "fingerprint": "720c846131362eabd09fdd628d5d38e81e63e5d87b8d16c0ffe8d13aef14acd6"
+            "fingerprint": "4d8f155e725c88ff6a948d4c6ec6e098fb88eee1e8797ba35c433c6ffb6c96a9"
         },
         "php-sdk": {
             "label": "Official PHP SDK",

@@ -36,7 +36,95 @@ it('signs API invoices using HMAC with the API key as key', function () {
     Duitku::checkout(duitkuTestPayment());
 
     Http::assertSent(fn ($request) => $request['signature'] ===
-        hash_hmac('sha256', 'TEST_MERCHANTORDER-00110000', 'TEST_API_KEY'));
+        hash_hmac('sha256', 'TEST_MERCHANTORDER-00110000', 'TEST_API_KEY') &&
+        ! isset($request['signatureVersion']));
+});
+
+it('signs API invoices with Formula V2 when signature_version is 2', function () {
+    Config::set('duitku.signature_version', '2');
+    Http::fake(['*' => Http::response(duitkuTestInvoice())]);
+    Duitku::checkout(duitkuTestPayment());
+
+    Http::assertSent(fn ($request) => $request['signatureVersion'] === '2' &&
+        $request['signature'] === hash_hmac(
+            'sha256',
+            'TEST_MERCHANTORDER-00110000customer@example.testVC',
+            'TEST_API_KEY',
+        ));
+});
+
+it('normalizes valid signature_version values and rejects invalid combinations', function (mixed $version, string $expected) {
+    $config = new DuitkuConfig(['signature_version' => $version]);
+
+    expect($config->getSignatureVersion())->toBe($expected);
+})->with([
+    ['1', '1'],
+    [1, '1'],
+    ['2', '2'],
+    [2, '2'],
+]);
+
+it('rejects invalid signature_version values', function (mixed $version) {
+    $config = new DuitkuConfig(['signature_version' => $version]);
+
+    expect(fn () => $config->getSignatureVersion())
+        ->toThrow(ConfigurationException::class, 'Set duitku.signature_version to 1 or 2.');
+})->with([
+    [true],
+    [false],
+    [[]],
+    ['3'],
+    [0],
+    ['v2'],
+    [2.0],
+]);
+
+it('rejects Formula V2 when signature_mode is legacy', function () {
+    $config = new DuitkuConfig([
+        'signature_mode' => 'legacy',
+        'signature_version' => '2',
+    ]);
+
+    expect(fn () => $config->getSignatureVersion())
+        ->toThrow(ConfigurationException::class, 'Formula V2 signatures require duitku.signature_mode to be hmac-sha256.');
+});
+
+it('validates and verifies Formula V2 callbacks and rejects tampering or missing fields', function () {
+    Config::set('duitku.signature_version', '2');
+
+    $callback = [
+        'merchantCode' => 'TEST_MERCHANT',
+        'amount' => '10000',
+        'merchantOrderId' => 'ORDER-001',
+        'reference' => 'REF-001',
+        'paymentCode' => 'BC',
+        'resultCode' => '00',
+        'publisherOrderId' => 'PUB-ORDER-001',
+    ];
+    $callback['signature'] = hash_hmac(
+        'sha256',
+        'TEST_MERCHANT10000ORDER-001REF-001BC00PUB-ORDER-001',
+        'TEST_API_KEY',
+    );
+
+    expect(Duitku::validateCallback($callback))->toBeTrue();
+
+    duitkuTestFakeStatus($callback, '00');
+    $verified = Duitku::verifyCallback($callback);
+    expect($verified->reference)->toBe('REF-001')
+        ->and($verified->verifiedStatus->statusCode)->toBe('00');
+
+    foreach (['resultCode' => '01', 'reference' => 'REF-OTHER', 'paymentCode' => 'VA', 'publisherOrderId' => 'PUB-OTHER', 'amount' => '20000'] as $field => $tamperedValue) {
+        $tampered = $callback;
+        $tampered[$field] = $tamperedValue;
+        expect(Duitku::validateCallback($tampered))->toBeFalse();
+    }
+
+    foreach (['reference', 'paymentCode', 'resultCode', 'publisherOrderId'] as $missingField) {
+        $incomplete = $callback;
+        unset($incomplete[$missingField]);
+        expect(Duitku::validateCallback($incomplete))->toBeFalse();
+    }
 });
 
 it('signs POP headers using HMAC', function () {
