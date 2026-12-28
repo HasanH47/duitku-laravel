@@ -53,6 +53,7 @@ export default defineConfig({
           items: [
             { text: "Payments", link: "/guide/usage-payments" },
             { text: "Duitku POP", link: "/guide/usage-pop" },
+            { text: "Direct Credit Card", link: "/guide/usage-credit-card" },
             { text: "Disbursement", link: "/guide/usage-disbursement" },
           ],
         },

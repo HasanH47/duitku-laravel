@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Direct Credit Card API module (`Duitku::creditCard()`) supporting `createTransaction()`, `chargeToken()`, `void()`, `refund()` (full and partial), `capture()`, `getToken()`, `updateToken()`, and `deleteToken()`, along with `CreditCardActionResponse` and `CardTokenDetail` DTOs and documentation.
+- Add minimal Laravel checkout and verified callback reference example under `usage-examples/laravel-checkout/` with an end-to-end Pest feature test.
 - Add opt-in HMAC-SHA256 Signature Formula V2 support (`duitku.signature_version` / `DUITKU_SIGNATURE_VERSION`, defaulting to `'1'`) for Payment API V2 `checkout()`, POP `createTransaction()`, callback validation, `duitku:doctor`, and `Duitku::fake()`.
 - Clarify the unofficial community status in the README, docs, and Packagist metadata; add a compatibility matrix with explicit sandbox verification limits.
 - Add weekly monitoring for seven official Duitku documentation/SDK sources, with a reviewed baseline, comparison artifacts, and one reusable GitHub tracking issue.

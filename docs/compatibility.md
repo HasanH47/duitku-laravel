@@ -19,7 +19,7 @@ Laravel 13 pada PHP 8.2 tidak didukung. Package v3 adalah major upgrade dari v2;
 | Payment API V2 | Membuat invoice, melihat status dan metode pembayaran, batch status, callback terverifikasi | BCA VA sandbox: invoice Rp10.000, status pending hingga paid, callback HMAC diterima, reference cocok, dan listener contoh memperbarui order |
 | POP | Membuat invoice popup, asset browser/Blade, status dan daftar metode lewat API V2, callback terverifikasi | BCA VA sandbox: invoice Rp10.000, nomor VA diterbitkan setelah pemilihan channel, status pending lalu paid, callback HMAC diterima |
 | Disbursement | Balance, bank list, inquiry dan eksekusi transfer, clearing, cash out, serta bulk inquiry | Belum diuji langsung ke provider |
-| Direct Credit Card API | API lifecycle kartu langsung belum tersedia. DTO invoice hanya menyediakan beberapa field detail kartu/token; itu bukan dukungan untuk seluruh API kartu | Belum diuji langsung ke provider |
+| Direct Credit Card API | `Duitku::creditCard()` untuk transaksi kartu langsung, charge token, void, refund (penuh dan parsial), delay capture, serta manajemen token (`getToken`, `updateToken`, `deleteToken`) | Belum diuji langsung ke provider |
 | SNAP | Modul API SNAP belum tersedia | Belum diuji langsung ke provider |
 
 Daftar channel berasal dari akun merchant dan hasil `paymentMethods()` tidak berarti setiap channel sudah aktif atau tersedia untuk semua merchant. Pada pengujian akun sandbox yang dicatat, daftar API mengembalikan 26 metode; invoice dan pelunasan yang diuji hanya BCA VA.

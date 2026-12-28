@@ -15,6 +15,7 @@ use Duitku\Laravel\Exceptions\CallbackMismatchException;
 use Duitku\Laravel\Exceptions\DuitkuApiException;
 use Duitku\Laravel\Exceptions\InvalidSignatureException;
 use Duitku\Laravel\Http\Client;
+use Duitku\Laravel\Services\CreditCard;
 use Duitku\Laravel\Services\Pop;
 use Duitku\Laravel\Support\DuitkuConfig;
 use Duitku\Laravel\Support\PaymentSigner;
@@ -49,6 +50,11 @@ class Duitku
     public function pop(): Pop
     {
         return new Pop($this->config);
+    }
+
+    public function creditCard(): CreditCard
+    {
+        return new CreditCard($this->config);
     }
 
     /** @return list<PaymentFee> */
